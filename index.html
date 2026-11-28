@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>換裝小遊戲</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>換裝小遊戲</h1>
+      <p class="hint">點選右側部件加入舞台，可自由拖曳放置；雙擊舞台上的部件可移除。</p>
+    </header>
+
+    <main class="main">
+      <section class="stage-panel" aria-label="舞台">
+        <div class="panel-title">舞台</div>
+        <div id="stage" class="stage">
+          <div id="base-slot" class="base-slot">
+            <div class="placeholder">
+              <div class="placeholder-title">尚未放入素體</div>
+              <div class="placeholder-text">請將素體圖片放到 <code>assets/base/</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="parts-panel" aria-label="部件清單">
+        <div class="panel-title-row">
+          <div class="panel-title">部件</div>
+          <div id="parts-count" class="parts-count"></div>
+        </div>
+        <div id="parts-list" class="parts-list">
+          <div class="empty">尚未有部件，請將圖片放到 <code>assets/parts/</code></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
