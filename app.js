@@ -90,35 +90,71 @@ function renderParts(parts) {
   }
 }
 
+function clearSelection() {
+  document.querySelectorAll(".stage-item.selected").forEach((el) => el.classList.remove("selected"));
+}
+
+function selectItem(item) {
+  clearSelection();
+  item.classList.add("selected");
+  item.style.zIndex = String(++topZ);
+}
+
 function addPartToStage(part) {
   const stage = document.getElementById(STAGE_ID);
-  const item = document.createElement("img");
+  const item = document.createElement("div");
   item.className = "stage-item";
-  item.src = part.src;
-  item.alt = part.name || "部件";
-  item.draggable = false;
   item.style.zIndex = String(++topZ);
 
+  const img = document.createElement("img");
+  img.src = part.src;
+  img.alt = part.name || "部件";
+  img.draggable = false;
+
+  const handle = document.createElement("div");
+  handle.className = "resize-handle";
+  handle.title = "拖曳縮放";
+
+  const delBtn = document.createElement("button");
+  delBtn.type = "button";
+  delBtn.className = "delete-btn";
+  delBtn.title = "刪除此部件";
+  delBtn.textContent = "×";
+  delBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+  delBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    item.remove();
+  });
+
   const stageRect = stage.getBoundingClientRect();
-  const baseLeft = Math.max(20, stageRect.width * 0.3);
-  const baseTop = Math.max(20, stageRect.height * 0.15);
+  const baseLeft = Math.max(20, stageRect.width * 0.28);
+  const baseTop = Math.max(20, stageRect.height * 0.12);
   const jitterX = ((topZ % 7) - 3) * 14;
   const jitterY = ((topZ % 5) - 2) * 12;
   item.style.left = `${Math.round(baseLeft + jitterX)}px`;
   item.style.top = `${Math.round(baseTop + jitterY)}px`;
   item.style.width = "180px";
 
-  item.addEventListener("load", () => {
-    const maxW = stage.clientWidth * 0.55;
-    if (item.naturalWidth > 0) {
-      const w = Math.min(item.naturalWidth, maxW, 320);
+  img.addEventListener("load", () => {
+    const maxW = stage.clientWidth * 0.6;
+    if (img.naturalWidth > 0) {
+      const w = Math.min(img.naturalWidth, maxW, 360);
       item.style.width = `${Math.round(w)}px`;
     }
   }, { once: true });
 
-  item.addEventListener("dblclick", () => item.remove());
+  item.addEventListener("dblclick", (e) => {
+    e.stopPropagation();
+    item.remove();
+  });
+
+  item.appendChild(img);
+  item.appendChild(handle);
+  item.appendChild(delBtn);
   makeDraggable(item);
+  makeResizable(item, handle);
   stage.appendChild(item);
+  selectItem(item);
 }
 
 function makeDraggable(el) {
@@ -127,9 +163,9 @@ function makeDraggable(el) {
 
   el.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
+    if (e.target.closest(".resize-handle")) return;
+    selectItem(el);
     el.setPointerCapture(e.pointerId);
-    el.style.zIndex = String(++topZ);
-    el.classList.add("selected");
     offsetX = e.clientX - el.offsetLeft;
     offsetY = e.clientY - el.offsetTop;
   });
@@ -149,11 +185,42 @@ function makeDraggable(el) {
     if (el.hasPointerCapture(e.pointerId)) {
       el.releasePointerCapture(e.pointerId);
     }
-    el.classList.remove("selected");
   };
 
   el.addEventListener("pointerup", endDrag);
   el.addEventListener("pointercancel", endDrag);
+}
+
+function makeResizable(el, handle) {
+  let startX = 0;
+  let startWidth = 0;
+
+  handle.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    selectItem(el);
+    handle.setPointerCapture(e.pointerId);
+    startX = e.clientX;
+    startWidth = el.getBoundingClientRect().width;
+  });
+
+  handle.addEventListener("pointermove", (e) => {
+    if (!handle.hasPointerCapture(e.pointerId)) return;
+    const stage = document.getElementById(STAGE_ID);
+    const dx = e.clientX - startX;
+    const maxW = Math.max(120, stage.clientWidth - el.offsetLeft - 8);
+    const nextW = Math.min(maxW, Math.max(60, startWidth + dx));
+    el.style.width = `${Math.round(nextW)}px`;
+  });
+
+  const endResize = (e) => {
+    if (handle.hasPointerCapture(e.pointerId)) {
+      handle.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  handle.addEventListener("pointerup", endResize);
+  handle.addEventListener("pointercancel", endResize);
 }
 
 function escapeHtml(str) {
@@ -179,6 +246,22 @@ function showFatalError(err) {
 }
 
 async function init() {
+  const stage = document.getElementById(STAGE_ID);
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.target === stage) clearSelection();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Delete" && e.key !== "Backspace") return;
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || e.target.isContentEditable) return;
+    const selected = document.querySelector(".stage-item.selected");
+    if (selected) {
+      e.preventDefault();
+      selected.remove();
+    }
+  });
+
   try {
     const manifest = await loadManifest();
     renderBase(manifest.base);
