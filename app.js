@@ -248,7 +248,8 @@ function showFatalError(err) {
 async function init() {
   const stage = document.getElementById(STAGE_ID);
   stage.addEventListener("pointerdown", (e) => {
-    if (e.target === stage) clearSelection();
+    if (e.target.closest(".stage-item")) return;
+    clearSelection();
   });
 
   document.addEventListener("keydown", (e) => {
