@@ -1,5 +1,8 @@
 {
-  "base": null,
+  "base": {
+    "name": "素體人偶",
+    "src": "assets/base/素體人偶.png"
+  },
   "categories": [
     "後髮",
     "下裝",
@@ -8,7 +11,51 @@
     "上衣",
     "洋裝",
     "前髮",
-    "飾品"
+    "飾品",
+    "其他"
   ],
-  "parts": []
+  "parts": [
+    {
+      "id": "part-1",
+      "name": "微風海鹽藍星夢",
+      "src": "assets/parts/微風海鹽藍星夢.png",
+      "category": "其他"
+    },
+    {
+      "id": "part-2",
+      "name": "暮色紫藤結語詩",
+      "src": "assets/parts/暮色紫藤結語詩.png",
+      "category": "其他"
+    },
+    {
+      "id": "part-3",
+      "name": "焦糖莓果貓圓舞",
+      "src": "assets/parts/焦糖莓果貓圓舞.png",
+      "category": "其他"
+    },
+    {
+      "id": "part-4",
+      "name": "甜桃奶霜糖心派",
+      "src": "assets/parts/甜桃奶霜糖心派.png",
+      "category": "其他"
+    },
+    {
+      "id": "part-5",
+      "name": "緋櫻落雪",
+      "src": "assets/parts/緋櫻落雪.png",
+      "category": "其他"
+    },
+    {
+      "id": "part-6",
+      "name": "薄荷蘇打雲朵茶",
+      "src": "assets/parts/薄荷蘇打雲朵茶.png",
+      "category": "其他"
+    },
+    {
+      "id": "part-7",
+      "name": "黑貓紅心摘星夜",
+      "src": "assets/parts/黑貓紅心摘星夜.png",
+      "category": "其他"
+    }
+  ]
 }
